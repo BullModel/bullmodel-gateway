@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BullModel API Hub</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: var(--orca-background, #f6f7f9);
+      --card: var(--orca-surface, #ffffff);
+      --ink: var(--orca-foreground, #111827);
+      --muted: #6b7280;
+      --line: rgba(15, 23, 42, 0.11);
+      --accent: #3d7d1f;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(132, 204, 22, 0.14);
+      --code-bg: #eef2f6;
+      --pill-bg: #f1f5f9;
+      --warn: #b45309;
+      --badge-unc: #dc2626;
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg: var(--orca-background, #0d1117);
+      --card: var(--orca-surface, #161b22);
+      --ink: var(--orca-foreground, #e6edf3);
+      --muted: #8b949e;
+      --line: rgba(240, 246, 252, 0.12);
+      --accent: #a3e635;
+      --accent-fg: #0b1204;
+      --accent-soft: rgba(163, 230, 53, 0.14);
+      --code-bg: #0b0f14;
+      --pill-bg: rgba(255, 255, 255, 0.06);
+      --warn: #fbbf24;
+      --badge-unc: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .lang-btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: var(--pill-bg);
+      padding: 4px;
+      border-radius: 9px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 11px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .banner-top {
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .banner-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+    }
+    .btn:hover { opacity: 0.9; }
+    label.lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 8px;
+    }
+    label.lbl:first-child { margin-top: 0; }
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 12px;
+      outline: none;
+    }
+    .code-wrap {
+      position: relative;
+      margin-top: 8px;
+    }
+    pre {
+      margin: 0;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .copy-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+    }
+    .toast {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+      min-height: 16px;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 8px 0;
+    }
+    .pill {
+      border: 1px solid var(--line);
+      background: var(--pill-bg);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--accent-soft);
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+    .m-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .m-item {
+      border: 1px solid var(--line);
+      background: var(--card);
+      border-radius: 9px;
+      padding: 9px 10px;
+    }
+    .m-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .m-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      word-break: break-all;
+    }
+    .m-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--accent-soft);
+      color: var(--ink);
+    }
+    .m-tag.unc {
+      background: rgba(220, 38, 38, 0.14);
+      color: var(--badge-unc);
+    }
+    .m-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .m-calc {
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 0 2px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <div class="brand">
+      <img src="data:image/png;base64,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" alt="BullModel">
+      <div>
+        <div class="brand-title">BullModel API Hub</div>
+        <div class="brand-sub" id="subLine">244+ Live Models · OpenAI &amp; Anthropic Compatible</div>
+      </div>
+    </div>
+    <button class="lang-btn" id="langBtn" type="button">中文 / EN</button>
+  </div>
+
+  <div class="banner">
+    <div class="banner-top" id="promoTitle">1 Key for 244+ Models · Real-Time Market Rates</div>
+    <div class="banner-sub" id="promoDesc">First Deposit +10% Bonus ($10+, up to +$100) &middot; Join Discord for a Free $1 Trial Code</div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="button" data-url="https://www.bullmodel.com/console/" id="btnConsole">Get API Key</button>
+      <button class="btn" type="button" data-url="https://discord.gg/7Ga5FXStjb" id="btnDiscord">Discord ($1 Trial)</button>
+      <button class="btn" type="button" data-url="https://www.bullmodel.com/models" id="btnModels">Live Prices</button>
+      <button class="btn" type="button" data-url="https://www.bullmodel.com/docs" id="btnDocs">Docs</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tabSetup" type="button">1-Click Setup</button>
+    <button class="tab" id="tabCatalog" type="button">Models &amp; $1 Calc</button>
+  </div>
+
+  <div id="viewSetup">
+    <div class="card">
+      <label class="lbl" id="lblClient" for="selClient">Target Client / Agent</label>
+      <select id="selClient">
+        <option value="cc-bash">Claude Code (Bash / macOS / Linux)</option>
+        <option value="cc-ps">Claude Code (PowerShell / Windows)</option>
+        <option value="codex">Codex CLI / OpenAI Env</option>
+        <option value="dsh">DeepSeek Harness (cordis.patch.yml)</option>
+        <option value="workbuddy">WorkBuddy (models.json)</option>
+        <option value="openai-py">Python OpenAI SDK</option>
+      </select>
+
+      <label class="lbl" id="lblModel" for="selModel">Recommended Model</label>
+      <select id="selModel"></select>
+
+      <label class="lbl" id="lblKey" for="inpKey">Your BullModel API Key (optional preview)</label>
+      <input id="inpKey" type="text" placeholder="sk-xxxxxxxxxxxxxxxxxxxxxxxx" value="">
+
+      <div class="code-wrap">
+        <pre id="codeOut"></pre>
+      </div>
+      <div class="copy-bar">
+        <span class="toast" id="copyToast"></span>
+        <button class="btn btn-primary" id="btnCopy" type="button">Copy Config</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;font-size:12px;margin-bottom:4px" id="endpointTitle">Gateway Endpoints</div>
+      <div style="font-size:11.5px;color:var(--muted)" id="endpointList">
+        OpenAI Compatible: <code>https://api.bullmodel.com/v1</code><br>
+        Anthropic Messages: <code>https://api.bullmodel.com</code>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewCatalog" class="hidden">
+    <div class="card">
+      <div class="calc-grid">
+        <div>
+          <label class="lbl" id="lblSearch" for="inpSearch">Search Models</label>
+          <input id="inpSearch" type="text" placeholder="1017, claude, gpt, uncensored...">
+        </div>
+        <div>
+          <label class="lbl" id="lblBudget" for="inpBudget">Budget Simulator (USD)</label>
+          <input id="inpBudget" type="number" min="0.1" step="0.5" value="1">
+        </div>
+      </div>
+      <div class="pills" id="filterPills">
+        <button class="pill active" type="button" data-filter="all">All (244)</button>
+        <button class="pill" type="button" data-filter="fast">Fast 100+ tok/s</button>
+        <button class="pill" type="button" data-filter="cheap">Ultra Low Cost</button>
+        <button class="pill" type="button" data-filter="unc">Uncensored</button>
+      </div>
+    </div>
+    <div class="m-list" id="modelList"></div>
+  </div>
+
+  <div class="footer-note">
+    <span id="footNote">Snapshot prices shown offline &middot; Live 2-min synced rates at bullmodel.com</span>
+  </div>
+
+  <textarea id="copyScratch" style="position:fixed;left:-9999px;top:0;opacity:0" aria-hidden="true"></textarea>
+
+  <script>
+  (function () {
+    const MODELS = [{"id":"deepseek-v4.1-flash-1017","name":"DeepSeek V4.1 Flash 1017","prov":"deepseek","in":0.008582,"out":0.040622,"cache":0.000171,"disc":94.28,"tps":133.6,"unc":false,"ctx":1048576},{"id":"deepseek-v4.1-flash-1214","name":"DeepSeek V4.1 Flash 1214","prov":"deepseek","in":0.0192,"out":0.0864,"cache":0.000384,"disc":84.33,"tps":243.4,"unc":false,"ctx":1048576},{"id":"deepseek-v4-1-flash-1017-uncensored","name":"DeepSeek V4.1 Flash 1017 Uncensored","prov":"deepseek","in":0.27192,"out":1.08768,"cache":0.006798,"disc":17.6,"tps":180.3,"unc":true,"ctx":1000000},{"id":"claude-opus-4.6","name":"Claude Opus 4.6","prov":"anthropic","in":4.24,"out":21.2,"cache":0.424,"disc":15.2,"tps":29.8,"unc":false,"ctx":1000000},{"id":"claude-sonnet-4.5","name":"Claude Sonnet 4.5","prov":"anthropic","in":3.3552,"out":16.776,"cache":0.33552,"disc":null,"tps":243.4,"unc":false,"ctx":198000},{"id":"claude-haiku-4.5","name":"Claude Haiku 4.5","prov":"anthropic","in":0.587282,"out":2.93641,"cache":0.058728,"disc":41.27,"tps":133.6,"unc":false,"ctx":200000},{"id":"gpt-5.2-codex","name":"GPT-5.2 Codex","prov":"openai","in":1.96,"out":15.68,"cache":0.196,"disc":null,"tps":808.4,"unc":false,"ctx":256000},{"id":"gpt-5-mini","name":"GPT 5 Mini","prov":"openai","in":0.03168,"out":0.25344,"cache":0.003802,"disc":87.33,"tps":133.6,"unc":false,"ctx":400000},{"id":"qwen3.6-plus-uncensored","name":"Qwen 3.6 Plus Uncensored","prov":"alibaba","in":0.59,"out":3.54,"cache":0.059,"disc":5.6,"tps":54.3,"unc":true,"ctx":1000000},{"id":"venice-uncensored-1.2","name":"Venice Uncensored 1.2","prov":"uncensored","in":0.185414,"out":0.834363,"cache":0.027813,"disc":7.29,"tps":98.9,"unc":true,"ctx":128000},{"id":"openai-gpt-oss-20b","name":"gpt-oss-20b","prov":"openai","in":1e-05,"out":5e-05,"cache":5e-06,"disc":99.97,"tps":133.6,"unc":false,"ctx":128000},{"id":"openai-gpt-oss-120b","name":"OpenAI GPT OSS 120B","prov":"openai","in":0.000112,"out":0.00048,"cache":7.4e-05,"disc":99.84,"tps":133.6,"unc":false,"ctx":128000},{"id":"gpt-6-luna","name":"GPT-6 Luna","prov":"openai","in":0.000218,"out":0.00109,"cache":2.2e-05,"disc":99.78,"tps":133.6,"unc":false,"ctx":1050000},{"id":"gpt-5.6-luna","name":"GPT-5.6 Luna","prov":"openai","in":0.000422,"out":0.00253,"cache":4.2e-05,"disc":99.79,"tps":180.3,"unc":false,"ctx":1050000},{"id":"gemma-4-26b-a4b-it","name":"Gemma 4 26B A4B IT","prov":"google","in":0.000472,"out":0.001488,"cache":0.000237,"disc":99.5,"tps":98.9,"unc":false,"ctx":262144},{"id":"voxtral-mini-3b-2507","name":"Mistral: Voxtral Mini 3B 2507","prov":"mistral","in":0.000576,"out":0.000576,"cache":8.6e-05,"disc":98.56,"tps":808.4,"unc":false,"ctx":32000},{"id":"gemma-4-e2b","name":"Gemma 4 E2B","prov":"google","in":0.00064,"out":0.00128,"cache":9.6e-05,"disc":98.4,"tps":98.9,"unc":false,"ctx":128000},{"id":"nvidia-nemotron-nano-9b-v2","name":"NVIDIA Nemotron Nano 9B v2","prov":"nvidia","in":0.000864,"out":0.003312,"cache":0.00013,"disc":98.56,"tps":443.7,"unc":false,"ctx":128000},{"id":"gemma-4-31b-it","name":"Gemma 4 31B IT","prov":"google","in":0.00096,"out":0.00272,"cache":0.000576,"disc":99.2,"tps":29.8,"unc":false,"ctx":262144},{"id":"gemma-3-12b-it","name":"Gemma 3 12B IT","prov":"google","in":0.001,"out":0.003,"cache":0.000142,"disc":98.4,"tps":443.7,"unc":false,"ctx":128000},{"id":"openai-gpt-oss-safeguard-20b","name":"GPT OSS Safeguard 20B","prov":"openai","in":0.00116,"out":0.004,"cache":0.000614,"disc":99.03,"tps":133.6,"unc":false,"ctx":128000},{"id":"glm-4.7-flash","name":"GLM 4.7 Flash","prov":"zhipu","in":0.00121,"out":0.008,"cache":0.000182,"disc":98.0,"tps":133.6,"unc":false,"ctx":198000},{"id":"voxtral-small-24b-2507","name":"Mistral: Voxtral Small 24B 2507","prov":"mistral","in":0.00144,"out":0.00432,"cache":0.000144,"disc":98.56,"tps":98.9,"unc":false,"ctx":32000},{"id":"ministral-3-3b-instruct","name":"Ministral 3B","prov":"mistral","in":0.0016,"out":0.0016,"cache":0.00016,"disc":98.4,"tps":180.3,"unc":false,"ctx":128000},{"id":"mimo-v2.6-pro","name":"MiMo-V2.6-Pro","prov":"xiaomi","in":0.001734,"out":0.003468,"cache":1.7e-05,"disc":99.6,"tps":73.3,"unc":false,"ctx":1048576},{"id":"qwen3-235b-a22b-2507","name":"Qwen 3 235B A22B Instruct 2507","prov":"alibaba","in":0.002026,"out":0.01215,"cache":0.000723,"disc":98.2,"tps":98.9,"unc":false,"ctx":128000},{"id":"openai-gpt-oss-safeguard-120b","name":"GPT OSS Safeguard 120B","prov":"openai","in":0.00216,"out":0.00864,"cache":0.000325,"disc":98.56,"tps":328.6,"unc":false,"ctx":128000},{"id":"gemma-4-31b","name":"Gemma 4 31B","prov":"google","in":0.00216,"out":0.00612,"cache":0.001296,"disc":98.2,"tps":73.3,"unc":false,"ctx":256000},{"id":"ministral-3-8b-instruct","name":"Ministral 3 8B","prov":"mistral","in":0.00216,"out":0.00216,"cache":0.000216,"disc":98.56,"tps":133.6,"unc":false,"ctx":128000},{"id":"palmyra-vision-7b","name":"Palmyra Vision 7B","prov":"writer","in":0.0024,"out":0.0096,"cache":0.00036,"disc":98.4,"tps":1091.7,"unc":false,"ctx":4000},{"id":"gemini-3.1-flash-lite","name":"Gemini 3.1 Flash Lite","prov":"google","in":0.0025,"out":0.015,"cache":0.00025,"disc":99.0,"tps":243.4,"unc":false,"ctx":1048576},{"id":"nvidia-nemotron-nano-12b-v2","name":"NVIDIA Nemotron Nano 12B v2 VL BF16","prov":"nvidia","in":0.00288,"out":0.00864,"cache":0.000432,"disc":98.56,"tps":1472.8,"unc":false,"ctx":128000},{"id":"gemini-2.5-flash-image","name":"Nano Banana (Gemini 2.5 Flash Image)","prov":"google","in":0.003,"out":0.3,"cache":0.0003,"disc":99.0,"tps":29.8,"unc":false,"ctx":128000},{"id":"qwen3.6-27b","name":"Qwen 3.6 27B","prov":"alibaba","in":0.00336,"out":0.0336,"cache":0.001013,"disc":98.95,"tps":133.6,"unc":false,"ctx":256000},{"id":"ministral-3-14b-instruct","name":"Ministral 14B 3.0","prov":"mistral","in":0.0036,"out":0.0036,"cache":0.00036,"disc":98.2,"tps":133.6,"unc":false,"ctx":128000},{"id":"qwen-3-8-27b","name":"Qwen 3.8 27B","prov":"alibaba","in":0.00375,"out":0.0398,"cache":0.000834,"disc":98.12,"tps":443.7,"unc":false,"ctx":262144},{"id":"qwen3-vl-235b-a22b-instruct","name":"Qwen3 VL 235B A22B","prov":"alibaba","in":0.0042,"out":0.038,"cache":0.002155,"disc":97.95,"tps":73.3,"unc":false,"ctx":256000},{"id":"minimax-m2","name":"MiniMax M2","prov":"minimax","in":0.00432,"out":0.01728,"cache":0.000648,"disc":98.56,"tps":133.6,"unc":false,"ctx":1000000},{"id":"gpt-6.2-sol","name":"GPT-6.2 Sol","prov":"openai","in":0.0052,"out":0.026,"cache":0.000259,"disc":99.74,"tps":98.9,"unc":false,"ctx":1050000},{"id":"qwen3-coder","name":"Qwen 3 Coder 480b","prov":"alibaba","in":0.0054,"out":0.018,"cache":0.0018,"disc":98.2,"tps":180.3,"unc":false,"ctx":256000},{"id":"deepseek-v4.1-flash","name":"DeepSeek V4.1 Flash","prov":"deepseek","in":0.00574,"out":0.02268,"cache":0.000114,"disc":97.27,"tps":180.3,"unc":false,"ctx":1048576},{"id":"gemini-3-5-flash-lite","name":"Gemini 3.5 Flash Lite","prov":"google","in":0.00588,"out":0.049,"cache":0.000587,"disc":98.04,"tps":328.6,"unc":false,"ctx":1000000},{"id":"devstral-2-123b","name":"Devstral 2 123B","prov":"mistral","in":0.0064,"out":0.032,"cache":0.00096,"disc":98.4,"tps":98.9,"unc":false,"ctx":256000},{"id":"magistral-small-2509","name":"Magistral Small 2509","prov":"mistral","in":0.008,"out":0.024,"cache":0.0012,"disc":98.4,"tps":98.9,"unc":false,"ctx":128000},{"id":"text-embedding-3-small","name":"Text Embedding 3 Small","prov":"openai","in":0.008,"out":0.008,"cache":0.0008,"disc":60.0,"tps":null,"unc":false,"ctx":128000},{"id":"gemma-3-4b-it","name":"Gemma 3 4B IT","prov":"google","in":0.01008,"out":0.02016,"cache":0.00504,"disc":77.6,"tps":2688.2,"unc":false,"ctx":128000},{"id":"qwen3-embedding-8b","name":"Qwen3 Embedding 8B","prov":"alibaba","in":0.01104,"out":0.01104,"cache":0.001104,"disc":null,"tps":null,"unc":false,"ctx":128000},{"id":"llama-3.2-3b-instruct","name":"Llama 3.2 3B","prov":"meta","in":0.015,"out":0.099,"cache":0.00225,"disc":70.0,"tps":243.4,"unc":false,"ctx":128000},{"id":"nvidia-nemotron-3-nano-30b-a3b","name":"NVIDIA Nemotron 3 Nano 30B","prov":"nvidia","in":0.0168,"out":0.0672,"cache":0.00336,"disc":72.0,"tps":1988.1,"unc":false,"ctx":128000},{"id":"nvidia-nemotron-3-super-120b","name":"NVIDIA Nemotron 3 Super 120B","prov":"nvidia","in":0.0168,"out":0.0896,"cache":0.00252,"disc":77.6,"tps":328.6,"unc":false,"ctx":256000},{"id":"gpt-6.2-astra","name":"GPT-6.2 Astra","prov":"openai","in":0.017067,"out":0.085332,"cache":0.000853,"disc":99.79,"tps":243.4,"unc":false,"ctx":1050000},{"id":"gemini-3-flash-preview","name":"Gemini 3 Flash Preview","prov":"google","in":0.0172,"out":0.1032,"cache":0.00172,"disc":96.56,"tps":180.3,"unc":false,"ctx":256000},{"id":"qwen3-coder-30b-a3b-instruct","name":"Qwen3 Coder 30B A3B Instruct","prov":"alibaba","in":0.0176,"out":0.0704,"cache":0.002635,"disc":84.0,"tps":73.3,"unc":false,"ctx":256000},{"id":"gemma-3-27b-it","name":"Gemma 3 27B","prov":"google","in":0.01792,"out":0.0448,"cache":0.008064,"disc":77.6,"tps":243.4,"unc":false,"ctx":40000},{"id":"glm-5.3-flash","name":"GLM 5.3 Flash","prov":"zhipu","in":0.018512,"out":0.0712,"cache":0.003702,"disc":85.76,"tps":98.9,"unc":false,"ctx":1048576},{"id":"qwen3-next-80b-a3b-instruct","name":"Qwen 3 Next 80b","prov":"alibaba","in":0.019,"out":0.22,"cache":0.013301,"disc":80.0,"tps":133.6,"unc":false,"ctx":256000},{"id":"qwen3.7-flash","name":"Qwen: Qwen3.7 Flash","prov":"alibaba","in":0.01919,"out":0.083157,"cache":0.003838,"disc":36.03,"tps":73.3,"unc":false,"ctx":1000000},{"id":"gpt-5-nano","name":"GPT 5 Nano","prov":"openai","in":0.0198,"out":0.1584,"cache":0.00396,"disc":60.4,"tps":443.7,"unc":false,"ctx":400000},{"id":"qwen3-embedding-4b","name":"Qwen3 Embedding 4B","prov":"alibaba","in":0.02208,"out":0.02208,"cache":0.002208,"disc":null,"tps":null,"unc":false,"ctx":128000},{"id":"minimax-m3","name":"MiniMax M3","prov":"minimax","in":0.024,"out":0.095173,"cache":0.0048,"disc":91.72,"tps":243.4,"unc":false,"ctx":200000},{"id":"gemini-3-6-flash","name":"Gemini 3.6 Flash","prov":"google","in":0.024,"out":0.12,"cache":0.0024,"disc":96.8,"tps":243.4,"unc":false,"ctx":1000000},{"id":"qwen4-35b-a3b","name":"Qwen4 35B A3B","prov":"alibaba","in":0.025587,"out":0.191903,"cache":0.00128,"disc":36.03,"tps":243.4,"unc":false,"ctx":1048576},{"id":"qwen3-coder-next","name":"Qwen3 Coder Next","prov":"alibaba","in":0.02688,"out":0.1792,"cache":0.01568,"disc":77.6,"tps":443.7,"unc":false,"ctx":256000},{"id":"qwen3-32b","name":"Qwen3 32B","prov":"alibaba","in":0.02688,"out":0.0896,"cache":0.01728,"disc":77.6,"tps":243.4,"unc":false,"ctx":32000},{"id":"text-embedding-ada-002","name":"Text Embedding Ada 002","prov":"openai","in":0.03136,"out":0.03136,"cache":0.003136,"disc":68.64,"tps":null,"unc":false,"ctx":128000},{"id":"minimax-m2.7","name":"MiniMax M2.7","prov":"minimax","in":0.033829,"out":0.119078,"cache":0.006766,"disc":94.36,"tps":29.8,"unc":false,"ctx":198000},{"id":"kimi-k3.1-pro","name":"Kimi K3.1 Pro","prov":"moonshot","in":0.035323,"out":0.176615,"cache":0.003533,"disc":98.23,"tps":54.3,"unc":false,"ctx":1048576},{"id":"qwen3.8-flash","name":"Qwen3.8 Flash","prov":"alibaba","in":0.03715,"out":0.116404,"cache":0.003963,"disc":75.23,"tps":98.9,"unc":false,"ctx":1000000},{"id":"nvidia-nemotron-3-5-lightning-30b-a3b","name":"NVIDIA Nemotron 3.5 Lightning 30B","prov":"nvidia","in":0.03776,"out":0.14632,"cache":0.007552,"disc":5.6,"tps":443.7,"unc":false,"ctx":1000000},{"id":"qwen3.8-omni-flash","name":"Qwen: Qwen3.8 Omni Flash","prov":"alibaba","in":0.038098,"out":0.119374,"cache":0.004064,"disc":74.6,"tps":54.3,"unc":false,"ctx":1000000},{"id":"e2ee-qwen-2-5-7b-p","name":"Qwen 2.5 7B (Private)","prov":"alibaba","in":0.046354,"out":0.120521,"cache":0.006954,"disc":7.29,"tps":133.6,"unc":true,"ctx":32000},{"id":"llama-3.3-70b-instruct","name":"Llama 3.3 70B","prov":"meta","in":0.04688,"out":0.150016,"cache":0.02344,"disc":84.0,"tps":133.6,"unc":false,"ctx":128000},{"id":"minimax-m2.5","name":"MiniMax M2.5","prov":"minimax","in":0.048,"out":0.192,"cache":0.0096,"disc":84.0,"tps":133.6,"unc":false,"ctx":198000},{"id":"gpt-6.1-terra","name":"OpenAI: GPT-6.1 Terra","prov":"openai","in":0.048,"out":0.24,"cache":0.0024,"disc":95.2,"tps":73.3,"unc":false,"ctx":1050000},{"id":"deepseek-v4-flash","name":"DeepSeek V4 Flash","prov":"deepseek","in":0.052,"out":0.108,"cache":0.0104,"disc":60.0,"tps":180.3,"unc":false,"ctx":1000000},{"id":"qwen3.5-9b","name":"Qwen3.5 9B","prov":"alibaba","in":0.052,"out":0.078,"cache":0.0468,"disc":48.0,"tps":133.6,"unc":false,"ctx":262144},{"id":"text-embedding-3-large","name":"Text Embedding 3 Large","prov":"openai","in":0.052,"out":0.052,"cache":0.0052,"disc":60.0,"tps":null,"unc":false,"ctx":128000},{"id":"glm-4.6","name":"GLM 4.6","prov":"zhipu","in":0.05504,"out":0.224,"cache":0.010091,"disc":87.2,"tps":73.3,"unc":false,"ctx":198000},{"id":"ling-3.1-flash","name":"inclusionAI: Ling 3.1 Flash","prov":"other","in":0.055126,"out":0.165378,"cache":0.011026,"disc":26.5,"tps":0,"unc":false,"ctx":262144},{"id":"lfm-2.5-24b-a2b","name":"LiquidAI: LFM2.5-24B-A2B","prov":"liquid","in":0.0552,"out":0.7728,"cache":0.0276,"disc":null,"tps":0,"unc":false,"ctx":128000},{"id":"gpt-4o-mini","name":"GPT-4o Mini","prov":"openai","in":0.057021,"out":0.228082,"cache":0.028511,"disc":61.99,"tps":73.3,"unc":false,"ctx":128000},{"id":"deepseek-v3.2","name":"DeepSeek V3.2","prov":"deepseek","in":0.05824,"out":0.08512,"cache":0.017795,"disc":77.6,"tps":40.2,"unc":false,"ctx":160000},{"id":"deepseek-v3.1","name":"DeepSeek V3.1","prov":"deepseek","in":0.05824,"out":0.2184,"cache":0.03029,"disc":77.6,"tps":133.6,"unc":false,"ctx":128000},{"id":"minimax-m3-1-flash","name":"MiniMax M3.1 Flash","prov":"minimax","in":0.06,"out":0.24,"cache":0.006,"disc":60.0,"tps":180.3,"unc":false,"ctx":1000000},{"id":"muse-ember-1.1","name":"Muse Ember 1.1","prov":"meta","in":0.061181,"out":0.305903,"cache":0.001749,"disc":12.6,"tps":null,"unc":false,"ctx":1048576},{"id":"glm-4.5-air","name":"GLM 4.5 Air","prov":"zhipu","in":0.061371,"out":0.353781,"cache":0.009206,"disc":63.9,"tps":73.3,"unc":false,"ctx":128000},{"id":"gpt-6-sol","name":"GPT-6 Sol","prov":"openai","in":0.06208,"out":0.3104,"cache":0.006208,"disc":96.9,"tps":180.3,"unc":false,"ctx":1050000},{"id":"gpt-6.1-sol","name":"GPT-6.1 Sol","prov":"openai","in":0.06336,"out":0.3168,"cache":0.003168,"disc":96.83,"tps":98.9,"unc":false,"ctx":1050000},{"id":"qwen3-6-35b-a3b","name":"Qwen 3.6 35B A3B","prov":"alibaba","in":0.064,"out":0.64,"cache":0.0096,"disc":36.0,"tps":73.3,"unc":false,"ctx":262144},{"id":"gpt-5.6-terra","name":"GPT-5.6 Terra","prov":"openai","in":0.064,"out":0.384,"cache":0.0064,"disc":96.8,"tps":98.9,"unc":false,"ctx":1050000},{"id":"qwen3.5-flash","name":"Qwen3.5 Flash","prov":"alibaba","in":0.064,"out":0.256,"cache":0.0096,"disc":null,"tps":0,"unc":false,"ctx":1000000},{"id":"glm-4.7-flash-heretic","name":"GLM 4.7 Flash Heretic","prov":"zhipu","in":0.064184,"out":0.36677,"cache":0.032093,"disc":8.31,"tps":98.9,"unc":true,"ctx":200000},{"id":"minimax-m2.1","name":"MiniMax M2.1","prov":"minimax","in":0.06496,"out":0.2128,"cache":0.00672,"disc":null,"tps":243.4,"unc":false,"ctx":198000},{"id":"mistral-small-3.2-24b-instruct","name":"Mistral Small 3.2 24B Instruct","prov":"mistral","in":0.069531,"out":0.185414,"cache":0.038629,"disc":7.29,"tps":29.8,"unc":false,"ctx":256000},{"id":"inkling-2-mini","name":"Thinking Machines: Inkling 2 Mini","prov":"kuaishou","in":0.0708,"out":0.2832,"cache":0.01416,"disc":5.6,"tps":4902,"unc":false,"ctx":1048576},{"id":"mistral-small-4","name":"Mistral Small 4","prov":"mistral","in":0.072,"out":0.288,"cache":0.0072,"disc":52.0,"tps":180.3,"unc":false,"ctx":256000},{"id":"gpt-5.4-nano","name":"GPT 5.4 Nano","prov":"openai","in":0.076032,"out":0.4752,"cache":0.007603,"disc":61.98,"tps":98.9,"unc":false,"ctx":400000},{"id":"hy4-flash","name":"Tencent: Hy4 flash","prov":"tencent","in":0.077278,"out":0.310216,"cache":0.003312,"disc":null,"tps":133.6,"unc":false,"ctx":1048576},{"id":"particle-1","name":"Particle AI: Particle-1","prov":"particle","in":0.07728,"out":0.552,"cache":0.03312,"disc":null,"tps":0,"unc":false,"ctx":1048576},{"id":"deepseek-v4-flash-0731","name":"DeepSeek V4 Flash 0731","prov":"deepseek","in":0.079248,"out":0.158496,"cache":0.019813,"disc":39.04,"tps":243.4,"unc":false,"ctx":1048576},{"id":"claude-haiku-5.5","name":"Claude Haiku 5.5","prov":"anthropic","in":0.08259,"out":0.41295,"cache":0.008259,"disc":17.41,"tps":243.4,"unc":false,"ctx":1000000},{"id":"qwen3-5-9b","name":"Qwen 3.5 9B","prov":"alibaba","in":0.088,"out":0.132,"cache":0.0132,"disc":null,"tps":16.3,"unc":false,"ctx":256000},{"id":"kimi-k2.5","name":"Kimi K2.5","prov":"moonshot","in":0.088032,"out":0.44016,"cache":0.014672,"disc":85.33,"tps":133.6,"unc":false,"ctx":256000},{"id":"mimo-v2.6-flash","name":"MiMo-V2.6-Flash","prov":"xiaomi","in":0.088638,"out":0.177276,"cache":0.001773,"disc":36.69,"tps":73.3,"unc":false,"ctx":1048576},{"id":"glm-4.7","name":"GLM 4.7","prov":"zhipu","in":0.0896,"out":0.392,"cache":0.016427,"disc":77.6,"tps":98.9,"unc":false,"ctx":128000},{"id":"deepseek-v4-pro","name":"DeepSeek V4 Pro","prov":"deepseek","in":0.093584,"out":0.187166,"cache":0.00312,"disc":93.11,"tps":40.2,"unc":false,"ctx":1000000},{"id":"gpt-5.4","name":"GPT-5.4","prov":"openai","in":0.100072,"out":0.600432,"cache":0.010008,"disc":96.0,"tps":40.2,"unc":false,"ctx":1000000},{"id":"muse-ember","name":"Meta: Muse Ember","prov":"meta","in":0.1104,"out":0.552,"cache":0.004416,"disc":null,"tps":598.8,"unc":false,"ctx":1048576},{"id":"reka-edge","name":"Reka Edge","prov":"reka","in":0.1104,"out":0.1104,"cache":0.01656,"disc":null,"tps":null,"unc":false,"ctx":16384},{"id":"mistral-large-3","name":"Mistral Large 3","prov":"mistral","in":0.112,"out":0.336,"cache":0.0112,"disc":77.6,"tps":133.6,"unc":false,"ctx":256000},{"id":"grok-4.7","name":"Grok 4.7","prov":"xai","in":0.11499,"out":0.34497,"cache":0.028747,"disc":94.25,"tps":54.3,"unc":false,"ctx":500000},{"id":"gemini-3.8-flash","name":"Gemini 3.8 Flash","prov":"google","in":0.12,"out":0.6,"cache":0.012,"disc":84.0,"tps":98.9,"unc":false,"ctx":1048576},{"id":"glm-5.3","name":"GLM 5.3","prov":"zhipu","in":0.12224,"out":0.428032,"cache":0.022702,"disc":87.2,"tps":180.3,"unc":false,"ctx":1000000},{"id":"gpt-5.4-mini","name":"GPT-5.4 Mini","prov":"openai","in":0.124573,"out":0.747433,"cache":0.012458,"disc":83.39,"tps":133.6,"unc":false,"ctx":400000},{"id":"gpt-6-luna-pro","name":"GPT-6 Luna Pro","prov":"openai","in":0.128,"out":0.64,"cache":0.0128,"disc":null,"tps":180.3,"unc":false,"ctx":1050000},{"id":"venice-embed-1","name":"Embeddings v1","prov":"venice","in":0.13,"out":0.13,"cache":0.013,"disc":20.0,"tps":null,"unc":false,"ctx":128000},{"id":"qwen3-30b-a3b","name":"Qwen3 30B A3B","prov":"alibaba","in":0.13248,"out":0.552,"cache":0.019872,"disc":null,"tps":12.1,"unc":false,"ctx":256000},{"id":"kimi-k2-thinking","name":"Kimi K2 Thinking","prov":"moonshot","in":0.1344,"out":0.56,"cache":0.02016,"disc":77.6,"tps":98.9,"unc":false,"ctx":256000},{"id":"glm-5.3-flashx","name":"Z.ai: GLM 5.3 FlashX","prov":"zhipu","in":0.134798,"out":0.455399,"cache":0.027325,"disc":63.57,"tps":133.6,"unc":false,"ctx":1048576},{"id":"qwen3-5-35b-a3b","name":"Qwen 3.5 35B A3B","prov":"alibaba","in":0.139061,"out":0.927073,"cache":0.046354,"disc":7.29,"tps":133.6,"unc":false,"ctx":256000},{"id":"glm-5.3-flash-uncensored","name":"GLM-5.3 Flash Uncensored","prov":"zhipu","in":0.15312,"out":0.5104,"cache":0.030624,"disc":7.2,"tps":73.3,"unc":true,"ctx":1048576},{"id":"gpt-5.6-sol","name":"GPT-5.6 Sol","prov":"openai","in":0.1584,"out":0.9504,"cache":0.01584,"disc":96.83,"tps":180.3,"unc":false,"ctx":1050000},{"id":"nemotron-3.5-super-vl","name":"NVIDIA: Nemotron 3.5 Super VL","prov":"nvidia","in":0.1656,"out":0.53544,"cache":0.02208,"disc":null,"tps":328.6,"unc":false,"ctx":262144},{"id":"gemini-embedding-001","name":"Gemini Embedding 001","prov":"google","in":0.1656,"out":0.1656,"cache":0.01656,"disc":null,"tps":null,"unc":false,"ctx":128000},{"id":"qwen3.5-plus","name":"Qwen3.5 Plus","prov":"alibaba","in":0.1664,"out":0.9984,"cache":0.02496,"disc":null,"tps":0,"unc":false,"ctx":1000000},{"id":"e2ee-qwen3-6-35b-a3b","name":"Qwen 3.6 35B A3B (Private)","prov":"alibaba","in":0.168726,"out":1.093943,"cache":0.055624,"disc":7.29,"tps":0,"unc":true,"ctx":128000},{"id":"e2ee-gemma-4-26b-a4b-uncensored-p","name":"Gemma 4 26B A4B Uncensored (Private)","prov":"google","in":0.179181,"out":0.829891,"cache":0.026877,"disc":5.69,"tps":133.6,"unc":true,"ctx":262144},{"id":"gpt-5.6-luna-pro","name":"GPT-5.6 Luna Pro","prov":"openai","in":0.1888,"out":1.1328,"cache":0.01888,"disc":5.6,"tps":328.6,"unc":false,"ctx":1050000},{"id":"qwen3-vl-235b-a22b-thinking","name":"Qwen3 VL 235B","prov":"alibaba","in":0.194685,"out":1.761439,"cache":0.092707,"disc":7.29,"tps":54.3,"unc":false,"ctx":256000},{"id":"e2ee-deepseek-v4-flash","name":"DeepSeek V4 Flash (Private)","prov":"deepseek","in":0.20384,"out":0.41776,"cache":0.04256,"disc":null,"tps":0,"unc":true,"ctx":1000000},{"id":"glm-5","name":"GLM 5","prov":"zhipu","in":0.2128,"out":0.5712,"cache":0.04256,"disc":77.6,"tps":73.3,"unc":false,"ctx":198000},{"id":"gemini-embedding-2","name":"Gemini Embedding 2","prov":"google","in":0.2208,"out":0.2208,"cache":0.02208,"disc":null,"tps":null,"unc":false,"ctx":128000},{"id":"kimi-k2.7-code","name":"Kimi K2.7 Code","prov":"moonshot","in":0.227923,"out":0.959673,"cache":0.045584,"disc":76.01,"tps":98.9,"unc":false,"ctx":262144},{"id":"qwen3-vl-30b-a3b-thinking","name":"Qwen3 VL 30B A3B","prov":"alibaba","in":0.232,"out":0.8352,"cache":0.0348,"disc":7.2,"tps":12.1,"unc":false,"ctx":128000},{"id":"kimi-k2.6","name":"Kimi K2.6","prov":"moonshot","in":0.235203,"out":1.097613,"cache":0.039613,"disc":68.64,"tps":16.3,"unc":false,"ctx":256000},{"id":"deepseek-v4-flash-vision-exp","name":"DeepSeek V4 Flash Vision Exp","prov":"deepseek","in":0.238022,"out":0.714066,"cache":0.007573,"disc":null,"tps":54.3,"unc":false,"ctx":1048576},{"id":"glm-4.5","name":"GLM 4.5","prov":"zhipu","in":0.24,"out":0.88,"cache":0.044,"disc":60.0,"tps":0,"unc":false,"ctx":128000},{"id":"venice-uncensored","name":"Venice Uncensored 1.1","prov":"uncensored","in":0.2496,"out":1.1232,"cache":0.03744,"disc":null,"tps":null,"unc":true,"ctx":32000},{"id":"gpt-6.3-astra","name":"GPT-6.3 Astra","prov":"openai","in":0.25344,"out":1.2672,"cache":0.012672,"disc":96.83,"tps":73.3,"unc":false,"ctx":1050000},{"id":"glm-5.2","name":"GLM 5.2","prov":"zhipu","in":0.276686,"out":1.167229,"cache":0.051384,"disc":73.47,"tps":29.8,"unc":false,"ctx":1048576},{"id":"minimax-m3-preview","name":"MiniMax M3 Preview","prov":"minimax","in":0.2784,"out":1.1136,"cache":0.05568,"disc":7.2,"tps":54.3,"unc":false,"ctx":524288},{"id":"deepseek-v4.1-flash-uncensored","name":"DeepSeek V4.1 Flash Uncensored","prov":"deepseek","in":0.28512,"out":1.14048,"cache":0.007128,"disc":13.6,"tps":243.4,"unc":true,"ctx":1048576},{"id":"qwen3.5-397b-a17b","name":"Qwen 3.5 397B","prov":"alibaba","in":0.304,"out":2.112,"cache":0.148622,"disc":36.0,"tps":54.3,"unc":false,"ctx":128000},{"id":"glm-5.4","name":"GLM 5.4","prov":"zhipu","in":0.308222,"out":0.968696,"cache":0.057242,"disc":77.98,"tps":54.3,"unc":false,"ctx":1000000},{"id":"gpt-6-astra","name":"GPT-6 Astra","prov":"openai","in":0.3136,"out":1.568,"cache":0.03136,"disc":96.86,"tps":180.3,"unc":false,"ctx":1050000},{"id":"grok-4.3","name":"Grok 4.3","prov":"xai","in":0.31808,"out":0.63392,"cache":0.050893,"disc":77.6,"tps":73.3,"unc":false,"ctx":1000000},{"id":"qwen3-coder-turbo","name":"Qwen 3 Coder 480B Turbo","prov":"alibaba","in":0.3248,"out":1.392,"cache":0.03712,"disc":7.2,"tps":98.9,"unc":false,"ctx":256000},{"id":"deepseek-v4-flash-0731-fast","name":"DeepSeek V4 Flash 0731 Fast","prov":"deepseek","in":0.3248,"out":0.6496,"cache":0.0812,"disc":7.2,"tps":243.4,"unc":false,"ctx":1000000},{"id":"inkling-2-small","name":"Thinking Machines: Inkling 2 Small","prov":"kuaishou","in":0.3312,"out":1.104,"cache":0.03312,"disc":null,"tps":0,"unc":false,"ctx":1048576},{"id":"command-a-plus","name":"Cohere: Command A+","prov":"cohere","in":0.3312,"out":1.656,"cache":0.1656,"disc":null,"tps":12.1,"unc":false,"ctx":192000},{"id":"muse-glimmer-30b","name":"Meta: Muse Glimmer 30B","prov":"meta","in":0.3588,"out":1.4904,"cache":0.044422,"disc":null,"tps":0,"unc":false,"ctx":131072},{"id":"gemini-4-hydrogen","name":"Google: Gemini 4 Hydrogen","prov":"google","in":0.35976,"out":1.7988,"cache":0.017987,"disc":76.02,"tps":133.6,"unc":false,"ctx":1048576},{"id":"beam-1.0-501b-a23b","name":"Reflection: Beam 1.0 501B A23B","prov":"other","in":0.36432,"out":1.2144,"cache":0.043718,"disc":null,"tps":0,"unc":false,"ctx":1048576},{"id":"step-5-preview","name":"StepFun: Step 5 Preview","prov":"stepfun","in":0.37952,"out":1.024704,"cache":0.018976,"disc":null,"tps":0,"unc":false,"ctx":1000000},{"id":"gpt-4o","name":"GPT-4o","prov":"openai","in":0.4,"out":1.6,"cache":0.2,"disc":84.0,"tps":29.8,"unc":false,"ctx":128000},{"id":"glm-5.3-flashx-legal","name":"Z.ai: GLM 5.3 FlashX Legal","prov":"zhipu","in":0.40848,"out":1.38,"cache":0.082798,"disc":null,"tps":0,"unc":false,"ctx":1048576},{"id":"gpt-5.2","name":"GPT-5.2","prov":"openai","in":0.4158,"out":3.3264,"cache":0.041579,"disc":76.24,"tps":98.9,"unc":false,"ctx":256000},{"id":"glm-5.3-flash-abliterated","name":"Z.ai: GLM 5.3 Flash Abliterated","prov":"zhipu","in":0.432,"out":1.6,"cache":0.0864,"disc":null,"tps":null,"unc":true,"ctx":1000000},{"id":"xiaomi-mimo-v2-5","name":"MiMo-V2.5","prov":"xiaomi","in":0.448,"out":2.24,"cache":0.0896,"disc":null,"tps":0,"unc":false,"ctx":1000000},{"id":"nvidia-nemotron-3-ultra-550b-a55b","name":"NVIDIA Nemotron 3 Ultra 550B","prov":"nvidia","in":0.458464,"out":2.017242,"cache":0.091693,"disc":8.31,"tps":22.1,"unc":false,"ctx":1000000},{"id":"venice-uncensored-role-play","name":"Venice Role Play Uncensored","prov":"uncensored","in":0.463536,"out":1.854144,"cache":0.069531,"disc":7.29,"tps":9,"unc":true,"ctx":128000},{"id":"qwen-3-7-plus","name":"Qwen 3.7 Plus","prov":"alibaba","in":0.463536,"out":1.854144,"cache":0.046354,"disc":7.29,"tps":40.2,"unc":false,"ctx":256000},{"id":"mistral-large-4-0","name":"Mistral: Mistral Large 4","prov":"mistral","in":0.4704,"out":1.4112,"cache":0.04704,"disc":32.8,"tps":98.9,"unc":false,"ctx":524288},{"id":"seed-2-1-turbo","name":"Seed 2.1 Turbo","prov":"bytedance","in":0.472,"out":2.36,"cache":0.0708,"disc":5.6,"tps":73.3,"unc":false,"ctx":256000},{"id":"qwen3.8-max-0902","name":"Qwen: Qwen3.8 Max (0902)","prov":"alibaba","in":0.48315,"out":1.44945,"cache":0.060394,"disc":75.84,"tps":73.3,"unc":false,"ctx":1000000},{"id":"qwen3-235b-a22b-thinking-2507","name":"Qwen 3 235B A22B Thinking 2507","prov":"alibaba","in":0.504,"out":3.92,"cache":0.0756,"disc":null,"tps":73.3,"unc":false,"ctx":128000},{"id":"qwen4-max","name":"Qwen 4 Max","prov":"alibaba","in":0.519566,"out":1.558698,"cache":0.025978,"disc":63.54,"tps":133.6,"unc":false,"ctx":1000000},{"id":"mimo-v2.6-flash-mopd","name":"Xiaomi: MiMo-V2.6-Flash-MOPD","prov":"xiaomi","in":0.552,"out":1.104,"cache":0.0552,"disc":null,"tps":0,"unc":false,"ctx":1048576},{"id":"glm-5-turbo","name":"GLM-5 Turbo","prov":"zhipu","in":0.576,"out":1.92,"cache":0.1152,"disc":52.0,"tps":54.3,"unc":false,"ctx":200000},{"id":"deepseek-v4.1-flash-abliterated","name":"DeepSeek V4.1 Flash Abliterated","prov":"deepseek","in":0.576,"out":2.513455,"cache":0.01152,"disc":null,"tps":null,"unc":true,"ctx":1000000},{"id":"deepseek-v4-pro-0813","name":"DeepSeek V4 Pro 0813","prov":"deepseek","in":0.6336,"out":1.9008,"cache":0.02112,"disc":52.0,"tps":40.2,"unc":false,"ctx":1048576},{"id":"e2ee-qwen3-6-35b-a3b-uncensored-p","name":"Qwen 3.6 35B A3B Uncensored (Private)","prov":"alibaba","in":0.64,"out":1.92,"cache":0.096,"disc":null,"tps":0,"unc":true,"ctx":128000},{"id":"kimi-k3","name":"Kimi K3","prov":"moonshot","in":0.64368,"out":3.387789,"cache":0.064368,"disc":77.41,"tps":54.3,"unc":false,"ctx":1000000},{"id":"grok-4.20-beta","name":"Grok 4.20 Beta","prov":"xai","in":0.64752,"out":1.29048,"cache":0.103603,"disc":54.4,"tps":98.9,"unc":false,"ctx":2000000},{"id":"claude-sonnet-5","name":"Claude Sonnet 5","prov":"anthropic","in":0.651888,"out":3.25944,"cache":0.065189,"disc":67.41,"tps":133.6,"unc":false,"ctx":1000000},{"id":"aion-labs-aion-3-0-mini","name":"Aion 3.0 Mini","prov":"other","in":0.6608,"out":1.3216,"cache":0.16992,"disc":5.6,"tps":3.6,"unc":false,"ctx":128000},{"id":"grok-4.5","name":"Grok 4.5","prov":"xai","in":0.692149,"out":2.073397,"cache":0.103822,"disc":69.51,"tps":73.3,"unc":false,"ctx":500000},{"id":"gpt-5.3-codex","name":"GPT-5.3 Codex","prov":"openai","in":0.7,"out":5.6,"cache":0.07,"disc":60.0,"tps":98.9,"unc":false,"ctx":400000},{"id":"claude-sonnet-4.6","name":"Claude Sonnet 4.6","prov":"anthropic","in":0.741454,"out":3.70727,"cache":0.074146,"disc":75.28,"tps":54.3,"unc":false,"ctx":1000000},{"id":"minimax-m4","name":"MiniMax M4","prov":"minimax","in":0.7552,"out":2.9264,"cache":0.0472,"disc":5.6,"tps":180.3,"unc":false,"ctx":1000000},{"id":"glimpse","name":"Elorian: Glimpse","prov":"other","in":0.768,"out":3.84,"cache":0.0768,"disc":null,"tps":0,"unc":false,"ctx":262144},{"id":"ergo-1.0","name":"Amazon Ergo","prov":"other","in":0.8,"out":2.4,"cache":0.024,"disc":20.0,"tps":180.3,"unc":false,"ctx":1048576},{"id":"glm-5.1","name":"GLM 5.1","prov":"zhipu","in":0.804384,"out":2.528064,"cache":0.149386,"disc":36.16,"tps":40.2,"unc":false,"ctx":200000},{"id":"aion-labs-aion-3-5-mini","name":"Aion 3.5 Mini","prov":"other","in":0.812,"out":1.624,"cache":0.2088,"disc":7.2,"tps":73.3,"unc":false,"ctx":262144},{"id":"hy4","name":"Tencent: Hy4","prov":"tencent","in":0.828634,"out":2.484908,"cache":0.04173,"disc":0.64,"tps":29.8,"unc":false,"ctx":1048576},{"id":"claude-sonnet-5.5","name":"Claude Sonnet 5.5","prov":"anthropic","in":0.829139,"out":4.145695,"cache":0.041458,"disc":58.54,"tps":180.3,"unc":false,"ctx":1000000},{"id":"gpt-5.5","name":"GPT-5.5","prov":"openai","in":0.849274,"out":5.095644,"cache":0.084928,"disc":83.01,"tps":243.4,"unc":false,"ctx":1000000},{"id":"aion-labs.aion-2-0","name":"Aion 2.0","prov":"other","in":0.8832,"out":1.7664,"cache":0.2208,"disc":null,"tps":73.3,"unc":false,"ctx":128000},{"id":"step-5","name":"Step 5","prov":"stepfun","in":0.939061,"out":2.535463,"cache":0.093906,"disc":6.09,"tps":133.6,"unc":false,"ctx":1000000},{"id":"abliteration-abliterated-model-large-flash","name":"Abliterated Large Flash","prov":"uncensored","in":0.9482,"out":1.8964,"cache":0.094821,"disc":24.14,"tps":443.7,"unc":true,"ctx":1000000},{"id":"minimax-m2.7-highspeed","name":"MiniMax M2.7 Highspeed","prov":"minimax","in":0.9552,"out":3.8208,"cache":0.09552,"disc":null,"tps":0,"unc":false,"ctx":204800},{"id":"hy4-preview","name":"Tencent: Hy4 preview","prov":"tencent","in":1.0008,"out":3.0012,"cache":0.0504,"disc":null,"tps":0,"unc":false,"ctx":1048576},{"id":"muse-spark-1.3","name":"Meta: Muse Spark 1.3","prov":"meta","in":1.068155,"out":3.631727,"cache":0.128178,"disc":14.55,"tps":54.3,"unc":false,"ctx":1048576},{"id":"muse-spark-1.2","name":"Meta: Muse Spark 1.2","prov":"meta","in":1.074054,"out":3.651783,"cache":0.128886,"disc":14.08,"tps":0,"unc":false,"ctx":1048576},{"id":"glm-5.3-prime","name":"Z.ai: GLM 5.3 Prime","prov":"zhipu","in":1.074931,"out":3.378355,"cache":0.214986,"disc":36.02,"tps":12.1,"unc":false,"ctx":1000000},{"id":"muse-spark-1.1","name":"Meta: Muse Spark 1.1","prov":"meta","in":1.087034,"out":3.695917,"cache":0.130445,"disc":13.04,"tps":0,"unc":false,"ctx":1048576},{"id":"glm-5v-turbo","name":"GLM 5V Turbo","prov":"zhipu","in":1.1328,"out":3.776,"cache":0.22656,"disc":5.6,"tps":40.2,"unc":false,"ctx":200000},{"id":"muse-spark-open","name":"Meta: Muse Spark Open","prov":"meta","in":1.18,"out":4.012,"cache":0.1416,"disc":5.6,"tps":0,"unc":false,"ctx":1048576},{"id":"claude-opus-5","name":"Claude Opus 5","prov":"anthropic","in":1.180056,"out":5.90028,"cache":0.118006,"disc":76.4,"tps":73.3,"unc":false,"ctx":1000000},{"id":"gpt-6.1-terra-pro","name":"GPT-6.1 Terra Pro","prov":"openai","in":1.2,"out":6.0,"cache":0.06,"disc":null,"tps":0,"unc":false,"ctx":1050000},{"id":"grok-4.6","name":"Grok 4.6","prov":"xai","in":1.2712,"out":3.808,"cache":0.3178,"disc":44.0,"tps":12.1,"unc":false,"ctx":500000},{"id":"qwen3.8-2.4t-a95b","name":"Qwen3.8 2.4T A95B","prov":"alibaba","in":1.27968,"out":3.83904,"cache":0.15996,"disc":36.02,"tps":54.3,"unc":false,"ctx":1000000},{"id":"gemini-3.1-pro-preview","name":"Gemini 3.1 Pro Preview","prov":"google","in":1.28,"out":7.68,"cache":0.128,"disc":36.0,"tps":98.9,"unc":false,"ctx":1000000},{"id":"grok-4.20-multi-agent-beta","name":"Grok 4.20 Multi-Agent Beta","prov":"xai","in":1.302034,"out":2.594898,"cache":0.208325,"disc":8.31,"tps":0,"unc":false,"ctx":2000000},{"id":"inkling","name":"Thinking Machines: Inkling","prov":"kuaishou","in":1.47,"out":6.037501,"cache":0.33075,"disc":null,"tps":0,"unc":false,"ctx":1048576},{"id":"claude-opus-5.5","name":"Claude Opus 5.5","prov":"anthropic","in":1.6,"out":8.0,"cache":0.08,"disc":60.0,"tps":73.3,"unc":false,"ctx":1000000},{"id":"claude-opus-4.8","name":"Claude Opus 4.8","prov":"anthropic","in":1.682416,"out":8.41208,"cache":0.168242,"disc":66.35,"tps":54.3,"unc":false,"ctx":1000000},{"id":"kimi-k3.1-pro-abliterated","name":"Kimi K3.1 Pro Abliterated","prov":"moonshot","in":1.792,"out":8.96,"cache":0.1792,"disc":10.4,"tps":null,"unc":true,"ctx":1048576},{"id":"gpt-6.2-sol-pro","name":"GPT-6.2 Sol Pro","prov":"openai","in":1.856,"out":9.28,"cache":0.0928,"disc":7.2,"tps":328.6,"unc":false,"ctx":1050000},{"id":"gpt-5.6-terra-pro","name":"GPT-5.6 Terra Pro","prov":"openai","in":1.888,"out":11.328,"cache":0.1888,"disc":5.6,"tps":22.1,"unc":false,"ctx":1050000},{"id":"qwen-3-8-max","name":"Qwen 3.8 Max","prov":"alibaba","in":1.888,"out":5.664,"cache":0.236,"disc":5.6,"tps":54.3,"unc":false,"ctx":1000000},{"id":"mai-image-2.7-flash","name":"MAI-Image-2.7 Flash","prov":"microsoft","in":1.932,"out":11.04,"cache":0.1932,"disc":null,"tps":null,"unc":false,"ctx":128000},{"id":"pixtral-large-2502","name":"Pixtral Large 2502","prov":"mistral","in":2.208,"out":6.624,"cache":0.3312,"disc":null,"tps":0,"unc":false,"ctx":128000},{"id":"fugu-max","name":"Sakana: Fugu Max","prov":"sakana","in":2.208,"out":6.624,"cache":0.276,"disc":null,"tps":0,"unc":false,"ctx":1000000},{"id":"gemini-4-neon","name":"Google: Gemini 4 Neon","prov":"google","in":2.304,"out":11.52,"cache":0.1152,"disc":23.2,"tps":54.3,"unc":false,"ctx":1048576},{"id":"gpt-5-image-mini","name":"GPT-5 Image Mini","prov":"openai","in":2.32,"out":1.856,"cache":0.232,"disc":7.2,"tps":0,"unc":false,"ctx":128000},{"id":"abliteration-abliterated-model-large-v2","name":"Abliterated Large V2","prov":"uncensored","in":2.4,"out":4.0,"cache":0.24,"disc":20.0,"tps":328.6,"unc":true,"ctx":1000000},{"id":"qwen-3-7-max","name":"Qwen 3.7 Max","prov":"alibaba","in":2.5056,"out":7.4704,"cache":0.25056,"disc":7.2,"tps":0,"unc":false,"ctx":256000},{"id":"gpt-6.1-sol-pro","name":"GPT-6.1 Sol Pro","prov":"openai","in":2.56,"out":12.8,"cache":0.128,"disc":null,"tps":0,"unc":false,"ctx":1050000},{"id":"gpt-6-sol-pro","name":"GPT-6 Sol Pro","prov":"openai","in":2.56,"out":12.8,"cache":0.256,"disc":null,"tps":0,"unc":false,"ctx":1050000},{"id":"aion-labs-aion-3-0","name":"Aion 3.0","prov":"other","in":2.832,"out":5.664,"cache":0.708,"disc":5.6,"tps":40.2,"unc":false,"ctx":128000},{"id":"gemini-4-carbon","name":"Google: Gemini 4 Carbon","prov":"google","in":3.072,"out":15.36,"cache":0.1536,"disc":23.2,"tps":54.3,"unc":false,"ctx":1048576},{"id":"aion-labs-aion-3-5","name":"Aion 3.5","prov":"other","in":3.086336,"out":6.17267,"cache":0.771584,"disc":17.7,"tps":73.3,"unc":false,"ctx":262144},{"id":"glm-5.3-abliterated","name":"Z.ai: GLM 5.3 Abliterated","prov":"zhipu","in":3.2,"out":11.2,"cache":0.594286,"disc":null,"tps":null,"unc":true,"ctx":1000000},{"id":"glm-5.3-uncensored","name":"GLM 5.3 Uncensored","prov":"zhipu","in":3.2,"out":11.2,"cache":0.594285,"disc":null,"tps":null,"unc":true,"ctx":1048576},{"id":"ember-1","name":"Ember-1","prov":"other","in":3.312,"out":16.56,"cache":0.3312,"disc":null,"tps":0,"unc":false,"ctx":1048576},{"id":"muse-wonder","name":"Meta: Muse Wonder","prov":"meta","in":3.776,"out":18.88,"cache":0.1888,"disc":5.6,"tps":0,"unc":false,"ctx":1048576},{"id":"gemini-4-argon","name":"Google: Gemini 4 Argon","prov":"google","in":3.968,"out":19.84,"cache":0.1984,"disc":20.64,"tps":40.2,"unc":false,"ctx":1048576},{"id":"claude-opus-4.7","name":"Claude Opus 4.7","prov":"anthropic","in":3.9896,"out":19.948,"cache":0.39896,"disc":20.21,"tps":40.2,"unc":false,"ctx":1000000},{"id":"claude-opus-4.5","name":"Claude Opus 4.5","prov":"anthropic","in":4.149592,"out":20.74796,"cache":0.41496,"disc":17.01,"tps":40.2,"unc":false,"ctx":198000},{"id":"kimi-k3-fast-api","name":"Kimi K3 Fast","prov":"moonshot","in":4.176,"out":20.88,"cache":0.4176,"disc":7.2,"tps":0,"unc":false,"ctx":1000000},{"id":"qwen3.8-max-prime","name":"Qwen: Qwen3.8 Max Prime","prov":"alibaba","in":4.416,"out":13.248,"cache":0.552,"disc":null,"tps":0,"unc":false,"ctx":1000000},{"id":"gpt-5.6-sol-pro","name":"GPT-5.6 Sol Pro","prov":"openai","in":4.48,"out":26.88,"cache":0.448,"disc":10.4,"tps":21739.1,"unc":false,"ctx":1050000},{"id":"mimo-v2.6-pro-ultraspeed","name":"MiMo-V2.6-Pro-UltraSpeed","prov":"xiaomi","in":4.8024,"out":9.6048,"cache":0.048024,"disc":null,"tps":0,"unc":false,"ctx":1048576},{"id":"claude-fable-5.2","name":"Claude Fable 5.2","prov":"anthropic","in":5.119208,"out":25.59604,"cache":0.127981,"disc":36.01,"tps":133.6,"unc":false,"ctx":1000000},{"id":"fugu-ultra-v2","name":"Sakana: Fugu Ultra v2","prov":"sakana","in":5.52,"out":33.12,"cache":0.552,"disc":null,"tps":73.3,"unc":false,"ctx":1000000},{"id":"gpt-5.4-image-2","name":"GPT-5.4 Image 2","prov":"openai","in":7.424,"out":13.92,"cache":0.7424,"disc":7.2,"tps":4.9,"unc":false,"ctx":128000},{"id":"gpt-6.2-astra-pro","name":"GPT-6.2 Astra Pro","prov":"openai","in":7.424,"out":37.12,"cache":0.3712,"disc":7.2,"tps":328.6,"unc":false,"ctx":1050000},{"id":"claude-fable-5","name":"Claude Fable 5","prov":"anthropic","in":7.668784,"out":38.34392,"cache":0.766878,"disc":23.31,"tps":54.3,"unc":false,"ctx":1000000},{"id":"claude-fable-5.1","name":"Claude Fable 5.1","prov":"anthropic","in":7.8304,"out":39.152,"cache":0.19576,"disc":21.7,"tps":133.6,"unc":false,"ctx":1000000},{"id":"claude-opus-5-fast","name":"Claude Opus 5 (Fast)","prov":"anthropic","in":8.15184,"out":40.7592,"cache":0.815184,"disc":18.48,"tps":133.6,"unc":false,"ctx":1000000},{"id":"gpt-5-image","name":"GPT-5 Image","prov":"openai","in":9.28,"out":9.28,"cache":0.928,"disc":7.2,"tps":0,"unc":false,"ctx":128000},{"id":"gpt-5.5-pro","name":"GPT-5.5 Pro","prov":"openai","in":13.44,"out":80.64,"cache":2.016,"disc":55.2,"tps":9,"unc":false,"ctx":1000000},{"id":"gpt-5.4-pro","name":"GPT-5.4 Pro","prov":"openai","in":13.92,"out":83.52,"cache":2.088,"disc":53.6,"tps":9,"unc":false,"ctx":1000000}];
+
+    const hashParams = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    let lang = hashParams.get("lang") || (/^zh/i.test((window.orca && window.orca.locale) || navigator.language || "") ? "zh" : "en");
+    let activeFilter = "all";
+
+    const i18n = {
+      en: {
+        subLine: MODELS.length + " In-Stock Models · OpenAI & Anthropic Compatible",
+        promoTitle: "1 Key for 244+ Models · Real-Time Market Rates",
+        promoDesc: "First Deposit +10% Bonus ($10+, up to +$100) · Join Discord for a Free $1 Trial Code",
+        btnConsole: "Get API Key",
+        btnDiscord: "Discord ($1 Trial)",
+        btnModels: "Live Prices",
+        btnDocs: "Docs",
+        tabSetup: "1-Click Setup",
+        tabCatalog: "Models & $1 Calc",
+        lblClient: "Target Client / Agent",
+        lblModel: "Recommended Model",
+        lblKey: "Your BullModel API Key (optional preview)",
+        btnCopy: "Copy Config",
+        copied: "Copied to clipboard!",
+        endpointTitle: "Gateway Endpoints",
+        lblSearch: "Search Models",
+        lblBudget: "Budget Simulator (USD)",
+        footNote: "Bundled snapshot rates · Live 2-min market rates at bullmodel.com/models"
+      },
+      zh: {
+        subLine: MODELS.length + " 款实时有货模型 · 原生兼容 OpenAI / Anthropic",
+        promoTitle: "一个密钥调用 240+ 大模型 · 行情实时跟随全网低价",
+        promoDesc: "首充满 $10 自动加赠 +10%（最高送 $100）· 进 Discord 社区认证领 $1 体验码",
+        btnConsole: "获取 API 密钥",
+        btnDiscord: "Discord 领 $1 体验",
+        btnModels: "实时价格广场",
+        btnDocs: "接入文档",
+        tabSetup: "一键配置代码",
+        tabCatalog: "模型查价 & 额度测算",
+        lblClient: "选择客户端 / Agent 工具",
+        lblModel: "选择模型",
+        lblKey: "填入你的 BullModel API 密钥（可选，方便直接复制）",
+        btnCopy: "一键复制配置",
+        copied: "已复制到剪贴板！",
+        endpointTitle: "核心网关接口地址",
+        lblSearch: "搜索模型 ID / 名称",
+        lblBudget: "预算测试金额 (USD)",
+        footNote: "内置离线快照价格 · 每 2 分钟实时更新行情见 bullmodel.com/models"
+      }
+    };
+
+    function applyTheme(scheme) {
+      if (scheme === "dark") {
+        document.documentElement.classList.add("dark");
+        document.documentElement.classList.remove("light");
+      } else if (scheme === "light") {
+        document.documentElement.classList.remove("dark");
+        document.documentElement.classList.add("light");
+      }
+    }
+    const hashTheme = hashParams.get("theme");
+    if (hashTheme === "dark" || hashTheme === "light") {
+      applyTheme(hashTheme);
+    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+      applyTheme("dark");
+    }
+    if (window.orca && typeof window.orca.on === "function") {
+      try {
+        window.orca.on("theme", function (t) {
+          if (t && t.colorScheme) applyTheme(t.colorScheme);
+        });
+      } catch (_) {}
+    }
+
+    function openUrl(url) {
+      if (window.orca && window.orca.shell && typeof window.orca.shell.openExternal === "function") {
+        window.orca.shell.openExternal(url).catch(function () {});
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    document.querySelectorAll("[data-url]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openUrl(btn.getAttribute("data-url"));
+      });
+    });
+
+    function copyText(text) {
+      var box = document.getElementById("copyScratch");
+      box.value = text;
+      box.select();
+      box.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (_) {}
+      var toast = document.getElementById("copyToast");
+      toast.textContent = ok ? i18n[lang].copied : "Select & Ctrl+C to copy";
+      setTimeout(function () { toast.textContent = ""; }, 2200);
+    }
+
+    var selModel = document.getElementById("selModel");
+    MODELS.slice(0, 35).forEach(function (m) {
+      var opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.id + (m.in != null ? " ($" + Number(m.in).toFixed(4) + "/1M)" : "");
+      selModel.appendChild(opt);
+    });
+
+    function buildSnippet() {
+      var c = document.getElementById("selClient").value;
+      var mid = selModel.value || "deepseek-v4.1-flash-1017";
+      var key = document.getElementById("inpKey").value.trim() || "sk-your-bullmodel-api-key";
+      if (c === "cc-bash") {
+        return 'export ANTHROPIC_BASE_URL="https://api.bullmodel.com"\nexport ANTHROPIC_API_KEY="' + key + '"\nexport ANTHROPIC_MODEL="' + mid + '"\nclaude';
+      }
+      if (c === "cc-ps") {
+        return '$env:ANTHROPIC_BASE_URL="https://api.bullmodel.com"\n$env:ANTHROPIC_API_KEY="' + key + '"\n$env:ANTHROPIC_MODEL="' + mid + '"\nclaude';
+      }
+      if (c === "codex") {
+        return 'export OPENAI_BASE_URL="https://api.bullmodel.com/v1"\nexport OPENAI_API_KEY="' + key + '"\n# Default model: ' + mid;
+      }
+      if (c === "dsh") {
+        return 'id: llm-pi-ai\nconfig:\n  provider: openai-completions\n  baseURL: https://api.bullmodel.com/v1\n  apiKeyEnv: BULLMODEL_API_KEY\n  model: ' + mid;
+      }
+      if (c === "workbuddy") {
+        return JSON.stringify({
+          models: [{
+            id: mid,
+            name: mid + " (BullModel)",
+            baseUrl: "https://api.bullmodel.com/v1",
+            apiKey: key,
+            protocol: "openai"
+          }]
+        }, null, 2);
+      }
+      return 'from openai import OpenAI\n\nclient = OpenAI(\n    base_url="https://api.bullmodel.com/v1",\n    api_key="' + key + '"\n)\nresp = client.chat.completions.create(\n    model="' + mid + '",\n    messages=[{"role": "user", "content": "Hello!"}]\n)';
+    }
+
+    function renderCode() {
+      document.getElementById("codeOut").textContent = buildSnippet();
+    }
+
+    ["selClient", "selModel"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", renderCode);
+    });
+    document.getElementById("inpKey").addEventListener("input", renderCode);
+    document.getElementById("btnCopy").addEventListener("click", function () {
+      copyText(buildSnippet());
+    });
+
+    function fmtPrice(v) {
+      if (v == null) return "—";
+      var n = Number(v);
+      if (n < 0.01) return "$" + n.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+      if (n < 1) return "$" + n.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
+      return "$" + n.toFixed(2);
+    }
+
+    function fmtTokens(mMillions) {
+      if (!isFinite(mMillions) || mMillions <= 0) return "—";
+      if (mMillions >= 1) return mMillions.toFixed(1) + "M";
+      return Math.round(mMillions * 1000) + "K";
+    }
+
+    function renderModels() {
+      var q = document.getElementById("inpSearch").value.trim().toLowerCase();
+      var budget = Math.max(0.01, Number(document.getElementById("inpBudget").value) || 1);
+      var list = document.getElementById("modelList");
+      var filtered = MODELS.filter(function (m) {
+        if (q && m.id.toLowerCase().indexOf(q) === -1 && m.name.toLowerCase().indexOf(q) === -1 && m.prov.toLowerCase().indexOf(q) === -1) {
+          return false;
+        }
+        if (activeFilter === "fast") return (m.tps || 0) >= 100;
+        if (activeFilter === "cheap") return (m.in || 99) <= 0.1;
+        if (activeFilter === "unc") return !!m.unc;
+        return true;
+      }).slice(0, 60);
+
+      list.innerHTML = "";
+      if (!filtered.length) {
+        list.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">' + (lang === "zh" ? "未找到匹配模型" : "No matching models") + "</div>";
+        return;
+      }
+
+      filtered.forEach(function (m) {
+        var el = document.createElement("div");
+        el.className = "m-item";
+        var avg11 = ((m.in || 0) + (m.out || 0)) / 2;
+        var tok11 = avg11 > 0 ? budget / avg11 : 0;
+        var cachedTok = 0;
+        if (m.cache != null && m.in != null && m.out != null) {
+          var cost6M = 4 * m.cache + m.in + m.out;
+          if (cost6M > 0) cachedTok = (budget / cost6M) * 6;
+        }
+        var badge = m.unc
+          ? '<span class="m-tag unc">Uncensored</span>'
+          : (m.disc ? '<span class="m-tag">-' + Math.round(m.disc) + '%</span>' : "");
+        var tpsTxt = m.tps ? (Math.round(m.tps) + " tok/s") : "";
+        var calcLine = lang === "zh"
+          ? ("$" + budget + " 约跑: " + fmtTokens(tok11) + " 常规对话" + (cachedTok > 0 ? " · 缓存可达 " + fmtTokens(cachedTok) : ""))
+          : ("$" + budget + " est: ~" + fmtTokens(tok11) + " chat" + (cachedTok > 0 ? " · up to " + fmtTokens(cachedTok) + " cached" : ""));
+
+        el.innerHTML =
+          '<div class="m-top"><span class="m-id"></span>' + badge + "</div>" +
+          '<div class="m-meta"><span>In ' + fmtPrice(m.in) + '/1M</span><span>Out ' + fmtPrice(m.out) + '/1M</span>' +
+          (m.cache != null ? "<span>Cache " + fmtPrice(m.cache) + "/1M</span>" : "") +
+          (tpsTxt ? "<span>" + tpsTxt + "</span>" : "") + "</div>" +
+          '<div class="m-calc">' + calcLine + "</div>";
+        el.querySelector(".m-id").textContent = m.id;
+        el.style.cursor = "pointer";
+        el.title = lang === "zh" ? "点击复制模型 ID" : "Click to copy model ID";
+        el.addEventListener("click", function () {
+          if ([].slice.call(selModel.options).some(function (o) { return o.value === m.id; })) {
+            selModel.value = m.id;
+            renderCode();
+          }
+          copyText(m.id);
+        });
+        list.appendChild(el);
+      });
+    }
+
+    document.querySelectorAll("#filterPills .pill").forEach(function (p) {
+      p.addEventListener("click", function () {
+        document.querySelectorAll("#filterPills .pill").forEach(function (x) { x.classList.remove("active"); });
+        p.classList.add("active");
+        activeFilter = p.getAttribute("data-filter");
+        renderModels();
+      });
+    });
+    document.getElementById("inpSearch").addEventListener("input", renderModels);
+    document.getElementById("inpBudget").addEventListener("input", renderModels);
+
+    document.getElementById("tabSetup").addEventListener("click", function () {
+      document.getElementById("tabSetup").classList.add("active");
+      document.getElementById("tabCatalog").classList.remove("active");
+      document.getElementById("viewSetup").classList.remove("hidden");
+      document.getElementById("viewCatalog").classList.add("hidden");
+    });
+    document.getElementById("tabCatalog").addEventListener("click", function () {
+      document.getElementById("tabCatalog").classList.add("active");
+      document.getElementById("tabSetup").classList.remove("active");
+      document.getElementById("viewCatalog").classList.remove("hidden");
+      document.getElementById("viewSetup").classList.add("hidden");
+      renderModels();
+    });
+
+    function syncLang() {
+      var t = i18n[lang];
+      Object.keys(t).forEach(function (k) {
+        var el = document.getElementById(k);
+        if (el) el.textContent = t[k];
+      });
+      renderModels();
+    }
+    document.getElementById("langBtn").addEventListener("click", function () {
+      lang = lang === "en" ? "zh" : "en";
+      syncLang();
+    });
+
+    syncLang();
+    renderCode();
+    if (hashParams.get("tab") === "catalog") {
+      document.getElementById("tabCatalog").click();
+    }
+  })();
+  </script>
+</body>
+</html>

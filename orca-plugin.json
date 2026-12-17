@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "bullmodel-gateway",
+  "name": "BullModel API Hub & Pricing",
+  "version": "1.0.0",
+  "description": "One-click BullModel API setup generator for Claude Code, Codex CLI, DeepSeek Harness & WorkBuddy, plus a $1 token calculator and 240+ model pricing directory inside Orca.",
+  "author": {
+    "name": "BullModel",
+    "url": "https://www.bullmodel.com"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/BullModel/bullmodel-gateway",
+  "homepage": "https://www.bullmodel.com",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "BullModel API Hub for Orca showing 1-click CLI setup and live model rates"
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-dark.png",
+      "alt": "BullModel API Hub dark sidebar panel showing client setup generator and model pricing",
+      "caption": "1-Click Setup & Pricing · Generate Claude Code, Codex & DeepSeek Harness configs",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/screenshot-light.png",
+      "alt": "BullModel API Hub light sidebar panel showing searchable model directory and token calculator",
+      "caption": "Model Directory & $1 Budget Simulator · Browse 240+ models & uncensored pool",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "execution": "sandboxed-ui",
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "bullmodel-hub",
+        "title": "BullModel Hub",
+        "icon": "zap",
+        "entry": "src/panel.html",
+        "ui": "html"
+      }
+    ]
+  },
+  "capabilities": []
+}
