@@ -3,15 +3,15 @@
   "manifestVersion": 2,
   "id": "bullmodel-gateway",
   "name": "BullModel API Hub & Pricing",
-  "version": "1.0.0",
-  "description": "One-click BullModel API setup generator for Claude Code, Codex CLI, DeepSeek Harness & WorkBuddy, plus a $1 token calculator and 240+ model pricing directory inside Orca.",
+  "version": "1.0.1",
+  "description": "One-click OpenAI & Anthropic API setup generator for Claude Code, Codex CLI, DeepSeek Harness & WorkBuddy — 244+ live models (Claude, GPT, DeepSeek, Gemini, Mistral, Uncensored), $1 trial & token calculator.",
   "author": {
     "name": "BullModel",
-    "url": "https://www.bullmodel.com"
+    "url": "https://www.bullmodel.com/?utm_source=orca&utm_medium=listing"
   },
   "license": "MIT",
   "repository": "https://github.com/BullModel/bullmodel-gateway",
-  "homepage": "https://www.bullmodel.com",
+  "homepage": "https://www.bullmodel.com/?utm_source=orca&utm_medium=listing",
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",
